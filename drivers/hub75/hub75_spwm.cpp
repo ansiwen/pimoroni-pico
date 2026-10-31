@@ -23,10 +23,9 @@ static const uint MAX_CLK_MHZ = 15;
 // Default maximum CLK frequency of the frame upload and the free-running DCLK in
 // kHz, as in DMD_STM32. A P2.5 SM16380SH panel showed noise at 25MHz with a
 // bright profile, and dark pixels flickered if the two clocks differed.
+// The FM6373's datasheet allows 15MHz, and with DMD_STM32's register profiles
+// its PLL needs less than 20MHz.
 static const uint MAX_CLOCK_KHZ = 12500;
-// For the FM6373: stable at 25MHz on a P2.5 128x64 1/64 FM6373D panel, which
-// halves its upload time (~5.2ms instead of ~10.5ms)
-static const uint MAX_CLOCK_KHZ_FM6373 = 25000;
 
 
 // The driver that the DMA IRQ handler belongs to (only one instance is supported)
@@ -170,13 +169,15 @@ void Hub75SPWM::fix_config_registers() {
             if((r >> 8) == 0x07) reg07 = std::max(reg07, (uint)(r & 0xff));
         }
     }
+    chip_levels = 0;
     if(chip == Chip::FM6373 && groups && reg07) {
         // ICND2055 programming guide: greyscale levels = groups * reg 0x07 * 4.
         // The MSB of the greyscale words must be the top bit of that range, or
-        // bright values clip (one bit too high) or it's half as bright.
-        uint levels = groups * reg07 * 4;
+        // bright values clip (one bit too high) or it's half as bright. Values
+        // are scaled to the levels in greyscale(), eg. 2816 of 4096 with REG 6.
+        chip_levels = groups * reg07 * 4;
         uint bits = 1;
-        while((1u << bits) < levels) bits++;
+        while((1u << bits) < chip_levels) bits++;
         gclk_bits = std::clamp(bits, 12u, 15u);
     }
 }
@@ -184,7 +185,11 @@ void Hub75SPWM::fix_config_registers() {
 // Gamma corrected 10-bit greyscale value, with brightness and colour depth applied
 uint32_t Hub75SPWM::greyscale(uint8_t v) {
     const uint32_t mask = 0x3ff & ~((1u << (10 - std::clamp(colour_depth, 1u, 10u))) - 1);
-    return ((GAMMA_10BIT[v] & mask) * (brightness + 1)) >> 8;
+    uint32_t g = ((GAMMA_10BIT[v] & mask) * (brightness + 1)) >> 8;
+    // Scaled to the chip's greyscale levels if they don't fill gclk_bits, so
+    // the brightest values don't all clip to full brightness
+    if(chip_levels && chip_levels < (1u << gclk_bits)) g = g * chip_levels >> gclk_bits;
+    return g;
 }
 
 // Where pixel (x, y) is sent, see Lanes
@@ -288,11 +293,9 @@ void Hub75SPWM::start() {
     // Integer dividers keep the CLK below MAX_CLK_MHZ (frame/regs SMs: 6 cycles per clock, clk_lat: 2)
     uint data_clkdiv = 1 + cycles_per_us / (MAX_CLK_MHZ * 5);
     if(clock_div == 0) {
-        // Smallest integer divider, 6 cycles per upload clock: 2 (12.5MHz) at
-        // 150MHz, 1 (25MHz) for the FM6373
+        // Smallest integer divider, 6 cycles per upload clock: 2 (12.5MHz) at 150MHz
         uint clock_khz = clock_get_hz(clk_sys) / 6000;
-        uint max_khz = chip == Chip::FM6373 ? MAX_CLOCK_KHZ_FM6373 : MAX_CLOCK_KHZ;
-        set_clock_div((clock_khz + max_khz - 1) / max_khz);
+        set_clock_div((clock_khz + MAX_CLOCK_KHZ - 1) / MAX_CLOCK_KHZ);
     }
     frame_config = hub75_spwm_frame_program_init(pio, sm_frame, frame_prog_offs, data_clkdiv, pin_r0, pin_clk);
     regs_config = hub75_spwm_regs_program_init(pio, sm_regs, regs_prog_offs, data_clkdiv, pin_r0, pin_lat, pin_clk);

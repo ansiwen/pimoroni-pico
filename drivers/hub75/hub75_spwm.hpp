@@ -115,10 +115,10 @@ class Hub75SPWM {
     // register 0x03 + 1), which replaces the profile's value, 0 to keep it.
     // Each image takes groups * scan lines * CLKs per scan line, eg. 32 * 64 * 80
     // = 13ms at 12.5MHz, and the chips only take a new image after that. The
-    // greyscale MSB (gclk_bits) follows from this and register 0x07. Default 32,
-    // applied by set_config_registers(). It must give more than 2048 greyscale
-    // levels (gclk_bits 12 or more): 32 groups work with REG 6 (0x07 = 0x16), the
-    // profiles with 0x07 = 0x10 need 64 (~23 images per second at 12.5MHz).
+    // greyscale levels (groups * register 0x07 * 4), and from them gclk_bits and
+    // the scaling of the values, follow from this. Default 32 (2816 levels with
+    // REG 6, more than the 1024 of the 10-bit values), applied by
+    // set_config_registers().
     uint groups = 0;
 
     // Interstate 75 (W) pinout
@@ -242,6 +242,9 @@ class Hub75SPWM {
 
     // Bit position + 1 of the greyscale MSB in the chip's 16-bit word
     uint gclk_bits = 14;
+    // The chip's greyscale levels, if known and not a power of two (FM6373),
+    // which greyscale() scales the values to; 0 for no scaling
+    uint chip_levels = 0;
 
     uint16_t config_registers[3][MAX_CONFIG_REGISTERS]; // red, green, blue
     uint config_register_count = 0;
