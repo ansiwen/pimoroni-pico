@@ -7,10 +7,15 @@ include(bitmap_fonts/micropython)
 include(picographics/micropython)
 
 # Pico Graphics Extra
-include(pngdec/micropython)
-include(jpegdec/micropython)
-include(picovector/micropython)
-include(qrcode/micropython/micropython)
+if(PIMORONI_NEW_PICOVECTOR)
+    # Replaces all four: the same module name, and its own PNG, JPEG and QR code libraries
+    include(picovector_new)
+else()
+    include(pngdec/micropython)
+    include(jpegdec/micropython)
+    include(picovector/micropython)
+    include(qrcode/micropython/micropython)
+endif()
 
 # Sensors & Breakouts
 include(micropython-common-breakouts)

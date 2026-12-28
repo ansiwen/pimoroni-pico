@@ -28,3 +28,7 @@
 [submodule "drivers/bme69x/src"]
 	path = drivers/bme69x/src
 	url = https://github.com/boschsensortec/BME690_SensorAPI
+[submodule "micropython/modules/picovector-micropython"]
+	path = micropython/modules/picovector-micropython
+	url = https://github.com/pimoroni/picovector-micropython
+	branch = v3.1.0
