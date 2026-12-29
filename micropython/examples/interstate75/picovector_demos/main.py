@@ -49,5 +49,5 @@ def update():
         screen.text(names[selected], 2, screen.height - h)
 
 
-load_demo(0)
+load_demo(names.index("logo"))  # the first one after a reset
 run(update)

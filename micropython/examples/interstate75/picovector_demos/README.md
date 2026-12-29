@@ -3,7 +3,7 @@
 Runs the [Blinky 2350 demos](https://github.com/pimoroni/blinky2350/tree/main/firmware/apps/demos) on a 128x64 HUB75 panel with SM16380SH driver chips and an Interstate 75 W (RP2350).
 
 - `hub75_badge.py`: the adapter. Sets up the `screen`, `badge`... that the demos expect, and shows `screen` on the panel.
-- `main.py`: shows the demos. Button A for the next one, button B for the previous one.
+- `main.py`: shows the demos, `logo` first. Button A for the next one, button B for the previous one.
 - `wavy_text.py`: a faster version of Blinky's demo, for smooth scrolling at 60 frames per second.
 - `vector_shapes.py`: Blinky's demo, but with random colours and positions.
 - `logo.py`: a logo that flies in, waits for a second and flies on past you, on a different way each time. For your own logo, make `logo_data.py` from an SVG file on your computer: `python svg2logo.py logo.svg > logo_data.py`
