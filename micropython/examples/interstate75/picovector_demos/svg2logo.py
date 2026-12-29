@@ -29,6 +29,10 @@ def flatten(segment, t0, t1, p0, p1, depth=0):
             + flatten(segment, middle, t1, points[1], p1, depth + 1))
 
 
+def apart(a, b):
+    return a[2] < b[0] or b[2] < a[0] or a[3] < b[1] or b[3] < a[1]
+
+
 layers = []  # (red, green, blue), is even-odd, paths
 for element in SVG.parse(sys.argv[1], reify=True).elements():
     if isinstance(element, Text):
@@ -61,7 +65,8 @@ print(f'"""Made from {sys.argv[1]} by svg2logo.py"""')
 print("from array import array\n")
 print("# (red, green, blue), is even-odd, paths of x, y pairs")
 print("LAYERS = (")
-for rgb, even_odd, path in layers:
+merged = []  # (red, green, blue), is even-odd, contours, bounding boxes
+for (rgb, even_odd, path), box in zip(layers, boxes, strict=True):
     contours = []
     for segment in path:
         if isinstance(segment, Move):
@@ -71,8 +76,19 @@ for rgb, even_odd, path in layers:
                 contours[-1].append(segment.end)
         else:
             contours[-1] += flatten(segment, 0, 1, segment.start, segment.end)
-    if sum(len(c) for c in contours) > MAX_POINTS:
+    count = sum(len(c) for c in contours)
+    if count > MAX_POINTS:
         warn(f"a shape has more than {MAX_POINTS} points and won't be drawn, split or simplify it")
+
+    # One shape draws faster than many. If they overlap, their fill rules could cut holes
+    if (merged and merged[-1][:2] == (rgb, even_odd) and all(apart(box, b) for b in merged[-1][3])
+            and count + sum(len(c) for c in merged[-1][2]) <= MAX_POINTS):
+        merged[-1][2].extend(contours)
+        merged[-1][3].append(box)
+    else:
+        merged.append((rgb, even_odd, contours, [box]))
+
+for rgb, even_odd, contours, _ in merged:
     print(f"    ({rgb}, {even_odd}, (")
     for contour in contours:
         points = [f"{(p.x - (left + right) / 2) * scale:.2f}, {(p.y - (top + bottom) / 2) * scale:.2f}" for p in contour]

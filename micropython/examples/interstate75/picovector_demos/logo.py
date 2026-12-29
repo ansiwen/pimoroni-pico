@@ -26,7 +26,7 @@ def random_flight():
         x = random.choice((-1, 1)) * random.uniform(1.2, 1.6) * screen.width / 2
 
     # Out through a point on the logo's outline, so that there is something to see
-    path = random.choice(random.choice(LAYERS)[2])
+    path = random.choice([path for layer in LAYERS for path in layer[2]])
     point = random.randrange(0, len(path), 2)
 
     # Durations in ms, rotations in degrees
@@ -52,9 +52,9 @@ def draw_flight(start, in_time, in_angle, in_x, in_y, in_scale, out_time, out_an
         away = (1 - progress) ** 2
         transform.translate(in_x * away, in_y * away).rotate(in_angle * away).scale(in_scale ** away)
         draw(transform, 1, min(progress * 2, 1))  # transparent, for the last logo behind it
-    else:
+    elif time < in_time + WAIT + out_time:
         # Faster and faster
-        away = min((time - in_time - WAIT) / out_time, 1) ** 2
+        away = ((time - in_time - WAIT) / out_time) ** 2
         transform.rotate(out_angle * away).scale(LARGEST ** away).translate(-out_x * away, -out_y * away)
         draw(transform, 1 - away, 1)  # dark, transparent layers would show the ones below
 
