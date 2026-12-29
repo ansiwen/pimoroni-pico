@@ -6,6 +6,9 @@ from hub75_badge import BUTTON_A, BUTTON_B, badge, run, screen
 from picovector import color, font, image
 from demos import demos
 
+# Takes too long to draw for every refresh, which would make it judder
+SLOW_DEMOS = ("wavy_text",)
+
 names = sorted(demos)
 selected = 0
 demo = None
@@ -23,7 +26,9 @@ def load_demo(index):
     selected = index % len(names)
     screen.antialias = image.OFF  # some demos change it
     demo = __import__(demos[names[selected]])
-    label_until = badge.ticks + 2000
+    badge.refreshes = 2 if names[selected] in SLOW_DEMOS else 1
+    badge.ticks = 0
+    label_until = 2000
     print(f"{names[selected]} ({gc.mem_free() // 1000}KB free)")
 
 
