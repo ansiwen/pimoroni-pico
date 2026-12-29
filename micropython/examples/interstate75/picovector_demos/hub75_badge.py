@@ -24,6 +24,9 @@ graphics = PicoGraphics(display=DISPLAY_INTERSTATE75_128X64, pen_type=PEN_RGB888
 # PicoVector stores red and blue the other way round than PicoGraphics, so this is
 # the reverse of the panel's own colour order: BGR for a normal, RGB panel.
 matrix = hub75.Hub75SPWM(WIDTH, HEIGHT, panel_type=hub75.PANEL_SM16380SH, color_order=hub75.COLOR_ORDER_BGR)
+# PicoVector's rounding errors fill outlined shapes with 1 or 2 of 255, visible as ghosting:
+# leave out the two lowest of the 10 bits
+matrix.set_colour_depth(8)
 
 REFRESH_RATE = 60
 matrix.set_refresh_rate(REFRESH_RATE)
