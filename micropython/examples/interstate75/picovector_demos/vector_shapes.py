@@ -1,16 +1,38 @@
-"""Blinky's vector_shapes demo (MIT License, Copyright (c) 2026 Pimoroni Ltd), but in colour."""
+"""Blinky's vector_shapes demo (MIT License, Copyright (c) 2026 Pimoroni Ltd), but with random colours and positions."""
 import math
+import random
 
 from hub75_badge import badge, screen
 from picovector import color, image, mat3, shape
 
+# The largest shape, a square while it rotates, reaches this far from its centre
+MARGIN = 21
 
-def shape_color(index, count, alpha):
-    # Each shape has its own hue, evenly spread around the colour wheel
-    return color.hsv(index % count * 256 // count, 255, 255, alpha)
+random.seed()  # other demos set a fixed seed
+
+
+def random_look():
+    # Hue and centre of a shape
+    return (random.randrange(256),
+            random.randint(MARGIN, screen.width - MARGIN),
+            random.randint(MARGIN, screen.height - MARGIN))
+
+
+def draw(item, look, alpha, angle, scale):
+    hue, x, y = look
+    screen.pen = color.hsv(hue, 255, 255, alpha)
+    item.transform = mat3().translate(x, y).rotate(angle).scale(scale)
+    screen.shape(item)
+
+
+current_offset = 0
+last_look = random_look()
+current_look = random_look()
 
 
 def update():
+    global current_offset, last_look, current_look
+
     screen.antialias = image.X4
 
     i = math.sin(badge.ticks / 2000) * 0.2 + 0.5
@@ -49,16 +71,16 @@ def update():
 
     offset = int((badge.ticks / 2000) % shape_count)
 
+    if offset != current_offset:
+        current_offset = offset
+        last_look = current_look
+        current_look = random_look()
+
     last_shape = shapes[(offset - 1) % len(shapes)]
     current_shape = shapes[offset]
 
     scale = ((math.sin(badge.ticks / 2000 * math.pi) + 1) * 4) + 6
-    transform = mat3().translate(screen.width / 2, screen.height / 2).rotate(badge.ticks / 100).scale(scale)
+    angle = badge.ticks / 100
 
-    screen.pen = shape_color(offset - 1, shape_count, alpha_b)
-    last_shape.transform = transform
-    screen.shape(last_shape)
-
-    screen.pen = shape_color(offset, shape_count, alpha_a)
-    current_shape.transform = transform
-    screen.shape(current_shape)
+    draw(last_shape, last_look, alpha_b, angle, scale)
+    draw(current_shape, current_look, alpha_a, angle, scale)
