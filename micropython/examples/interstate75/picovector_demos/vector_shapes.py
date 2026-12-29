@@ -18,20 +18,12 @@ def random_look():
             random.randint(MARGIN, screen.height - MARGIN))
 
 
-def draw(item, look, alpha, angle, scale):
-    hue, x, y = look
-    screen.pen = color.hsv(hue, 255, 255, alpha)
-    item.transform = mat3().translate(x, y).rotate(angle).scale(scale)
-    screen.shape(item)
-
-
 current_offset = 0
-last_look = random_look()
-current_look = random_look()
+look = random_look()
 
 
 def update():
-    global current_offset, last_look, current_look
+    global current_offset, look
 
     screen.antialias = image.X4
 
@@ -66,21 +58,20 @@ def update():
 
     a = (badge.ticks / 2000) % 1
 
-    alpha_a = math.sin(a * math.pi / 2) * 255
-    alpha_b = 255 - alpha_a
+    # Fade in and out, one shape at a time: Blinky's cross-fade looks like ghosting
+    # when the shapes are in different places
+    alpha = math.sin(a * math.pi) * 255
 
     offset = int((badge.ticks / 2000) % shape_count)
 
     if offset != current_offset:
         current_offset = offset
-        last_look = current_look
-        current_look = random_look()
+        look = random_look()
 
-    last_shape = shapes[(offset - 1) % len(shapes)]
     current_shape = shapes[offset]
 
     scale = ((math.sin(badge.ticks / 2000 * math.pi) + 1) * 4) + 6
-    angle = badge.ticks / 100
-
-    draw(last_shape, last_look, alpha_b, angle, scale)
-    draw(current_shape, current_look, alpha_a, angle, scale)
+    hue, x, y = look
+    screen.pen = color.hsv(hue, 255, 255, alpha)
+    current_shape.transform = mat3().translate(x, y).rotate(badge.ticks / 100).scale(scale)
+    screen.shape(current_shape)
