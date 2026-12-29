@@ -1,9 +1,10 @@
 # PicoVector demos on a HUB75 panel <!-- omit in toc -->
 
-Runs the [Blinky 2350 demos](https://github.com/pimoroni/blinky2350/tree/main/firmware/apps/demos) unmodified on a 128x64 HUB75 panel with SM16380SH driver chips and an Interstate 75 W (RP2350).
+Runs the [Blinky 2350 demos](https://github.com/pimoroni/blinky2350/tree/main/firmware/apps/demos) on a 128x64 HUB75 panel with SM16380SH driver chips and an Interstate 75 W (RP2350).
 
 - `hub75_badge.py`: the adapter. Sets up the `screen`, `badge`... that the demos expect, and shows `screen` on the panel.
 - `main.py`: shows the demos. Button A for the next one, button B for the previous one.
+- `wavy_text.py`: a faster version of Blinky's demo, for smooth scrolling at 64 frames per second.
 
 ## Firmware
 
@@ -38,7 +39,7 @@ mpremote cp blinky2350/modules/common/badgeware/math.py blinky2350/modules/commo
 ```
 
 ```bash
-mpremote cp -r blinky2350/firmware/apps/demos/demos : + cp hub75_badge.py main.py : + reset
+mpremote cp -r blinky2350/firmware/apps/demos/demos : + cp hub75_badge.py main.py : + cp wavy_text.py :demos/ + reset
 ```
 
 If red and blue are swapped, or the panel shows ghost pixels, change `color_order` or try another register profile, see [Hub75SPWM](../../../modules/hub75/README.md#s-pwm-panels-hub75spwm).
