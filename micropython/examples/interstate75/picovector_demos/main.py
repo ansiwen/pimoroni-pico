@@ -25,7 +25,7 @@ def load_demo(index):
 
     selected = index % len(names)
     screen.antialias = image.OFF  # some demos change it
-    badge.ticks = 0
+    badge.restart()
     demo = __import__(demos[names[selected]])
     badge.refreshes = 2 if names[selected] in SLOW_DEMOS else 1
     label_until = 2000

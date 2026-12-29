@@ -25,36 +25,32 @@ graphics = PicoGraphics(display=DISPLAY_INTERSTATE75_128X64, pen_type=PEN_RGB888
 # the reverse of the panel's own colour order: BGR for a normal, RGB panel.
 matrix = hub75.Hub75SPWM(WIDTH, HEIGHT, panel_type=hub75.PANEL_SM16380SH, color_order=hub75.COLOR_ORDER_BGR)
 
-# A power of two, so that the time between refreshes is exact in floating point
-REFRESH_RATE = 64
+REFRESH_RATE = 60
 matrix.set_refresh_rate(REFRESH_RATE)
 
 
 class Badge:
     def __init__(self):
-        self.ticks = 0
         self.refreshes = 1  # how many panel refreshes to show each image for
         self._held = []
+        self.restart()
         self.poll()
 
+    def restart(self):
+        self.ticks = 0
+        self._count = 0
+
     def poll(self):
-        # Not the real time: equal steps, so that movements are even
-        # shortcut: float steps get uneven after ~35 minutes, main.py resets it for each demo
-        self.ticks += self.refreshes * 1000 / REFRESH_RATE
+        # Not the real time: equal steps, so that movements are even. Half a refresh ahead,
+        # so that rounding errors can't hold scrolling text back for a frame
+        self._count += self.refreshes
+        self.ticks = (self._count + 0.5) * 1000 / REFRESH_RATE
         held = [button for button in (BUTTON_A, BUTTON_B) if not button.value()]
         self._pressed = [button for button in held if button not in self._held]
         self._held = held
 
     def pressed(self, button):
         return button in self._pressed
-
-
-def scroll(*args, **kwargs):
-    update = blinky_scroll(*args, **kwargs)
-    # Start a fraction of a pixel ahead: Blinky's rounding errors can put the text just short
-    # of the next pixel, which would hold it back for a frame
-    badge.ticks += 0.25
-    return update
 
 
 def run(update):
@@ -81,7 +77,5 @@ builtins.screen = screen
 # Blinky's own helpers: rnd(), text.scroll()...
 __import__("/system/badgeware/math")
 text = __import__("/system/badgeware/text")._text  # noqa: SLF001
-blinky_scroll = text.scroll
-text.scroll = scroll
 
 matrix.start()
