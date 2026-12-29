@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 40">
+  <!-- A placeholder: replace it with your own logo -->
+  <circle cx="20" cy="20" r="20" fill="#0a50ff"/>
+  <circle cx="20" cy="20" r="16" fill="#001040"/>
+  <path fill="#ffc800" d="M20 6 L24 15.500 L34 16 L26.300 22.500 L29 32.500 L20 27 L11 32.500 L13.700 22.500 L6 16 L16 15.500 Z"/>
+  <g fill="#ffffff">
+    <path d="M46 6 h7 v21 h11 v7 h-18 Z"/>
+  </g>
+  <path fill="#ff3060" fill-rule="evenodd" d="M77 6 a11 14 0 0 1 0 28 a11 14 0 0 1 0 -28 Z M77 13 a4.500 7 0 0 0 0 14 a4.500 7 0 0 0 0 -14 Z"/>
+  <path fill="#20e070" d="M109 12 v-6 h-7 C86 6 86 34 102 34 h7 v-16 h-8 v6 h2 v3 C94 28 94 13 102 13 Z"/>
+  <path fill="#ff8000" fill-rule="evenodd" d="M119.500 6 a8.500 14 0 0 1 0 28 a8.500 14 0 0 1 0 -28 Z M119.500 13 a3 7 0 0 0 0 14 a3 7 0 0 0 0 -14 Z"/>
+</svg>

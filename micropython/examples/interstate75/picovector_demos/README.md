@@ -6,6 +6,7 @@ Runs the [Blinky 2350 demos](https://github.com/pimoroni/blinky2350/tree/main/fi
 - `main.py`: shows the demos. Button A for the next one, button B for the previous one.
 - `wavy_text.py`: a faster version of Blinky's demo, for smooth scrolling at 60 frames per second.
 - `vector_shapes.py`: Blinky's demo, but with random colours and positions.
+- `logo.py`: a logo that flies in, waits for a second and flies on past you, on a different way each time. For your own logo, make `logo_data.py` from an SVG file on your computer: `python svg2logo.py logo.svg > logo_data.py`
 
 ## Firmware
 
@@ -40,7 +41,7 @@ mpremote cp blinky2350/modules/common/badgeware/math.py blinky2350/modules/commo
 ```
 
 ```bash
-mpremote cp -r blinky2350/firmware/apps/demos/demos : + cp hub75_badge.py main.py : + cp wavy_text.py vector_shapes.py :demos/ + reset
+mpremote cp -r blinky2350/firmware/apps/demos/demos : + cp hub75_badge.py main.py logo_data.py : + cp wavy_text.py vector_shapes.py logo.py :demos/ + reset
 ```
 
 If red and blue are swapped, or the panel shows ghost pixels, change `color_order` or try another register profile, see [Hub75SPWM](../../../modules/hub75/README.md#s-pwm-panels-hub75spwm).
