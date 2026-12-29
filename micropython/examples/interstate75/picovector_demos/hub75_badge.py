@@ -25,7 +25,7 @@ graphics = PicoGraphics(display=DISPLAY_INTERSTATE75_128X64, pen_type=PEN_RGB888
 # the reverse of the panel's own colour order: BGR for a normal, RGB panel.
 matrix = hub75.Hub75SPWM(WIDTH, HEIGHT, panel_type=hub75.PANEL_SM16380SH, color_order=hub75.COLOR_ORDER_BGR)
 
-# At 64Hz, the text that Blinky scrolls at 128 pixels per second moves whole pixels
+# A power of two, so that the time between refreshes is exact in floating point
 REFRESH_RATE = 64
 matrix.set_refresh_rate(REFRESH_RATE)
 
@@ -51,7 +51,7 @@ class Badge:
 
 def scroll(*args, **kwargs):
     update = blinky_scroll(*args, **kwargs)
-    # Start 0.03 pixels ahead: Blinky's rounding errors can put the text just short
+    # Start a fraction of a pixel ahead: Blinky's rounding errors can put the text just short
     # of the next pixel, which would hold it back for a frame
     badge.ticks += 0.25
     return update
