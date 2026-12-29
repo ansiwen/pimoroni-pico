@@ -14,9 +14,17 @@ logo = [(rgb, image.EVEN_ODD if even_odd else image.NON_ZERO, shape.custom(*path
         for rgb, even_odd, paths in LAYERS]
 
 
-def random_flight():
+def random_flights():
+    # In from anywhere on the panel, out through a point on the logo's outline, so that there is something to see
+    path = random.choice(random.choice(LAYERS)[2])
+    point = random.randrange(0, len(path), 2)
+    return (random_flight(random.uniform(-50, 50), random.uniform(-25, 25)),
+            random_flight(path[point], path[point + 1]))
+
+
+def random_flight(x, y):
     # Duration in ms, rotation in degrees, x and y
-    return random.randint(1000, 2200), random.uniform(-200, 200), random.uniform(-50, 50), random.uniform(-25, 25)
+    return random.randint(1000, 2200), random.uniform(-200, 200), x, y
 
 
 def update():
@@ -25,7 +33,7 @@ def update():
     time = badge.ticks - start
     if time >= fly_in[0] + WAIT + fly_out[0]:
         start = badge.ticks
-        fly_in, fly_out = random_flight(), random_flight()
+        fly_in, fly_out = random_flights()
         time = 0
 
     transform = mat3().translate(screen.width / 2, screen.height / 2)
@@ -36,7 +44,7 @@ def update():
         away = (1 - brightness) ** 3
         transform.translate(x * away, y * away).rotate(angle * away).scale(SMALLEST ** away)
     else:
-        # Towards a random place in the logo, faster and faster
+        # Towards the point on the outline, faster and faster
         duration, angle, x, y = fly_out
         away = ((time - fly_in[0] - WAIT) / duration) ** 2
         brightness = 1 - away
@@ -53,4 +61,4 @@ def update():
 
 
 start = badge.ticks
-fly_in, fly_out = random_flight(), random_flight()
+fly_in, fly_out = random_flights()
