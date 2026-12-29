@@ -24,6 +24,7 @@ graphics = PicoGraphics(display=DISPLAY_INTERSTATE75_128X64, pen_type=PEN_RGB888
 # PicoVector stores red and blue the other way round than PicoGraphics, so this is
 # the reverse of the panel's own colour order: BGR for a normal, RGB panel.
 matrix = hub75.Hub75SPWM(WIDTH, HEIGHT, panel_type=hub75.PANEL_SM16380SH, color_order=hub75.COLOR_ORDER_BGR)
+matrix.set_config_registers(hub75.SM16380SH_REG65)  # the default, REG2, showed ghosting
 
 REFRESH_RATE = 60
 matrix.set_refresh_rate(REFRESH_RATE)
