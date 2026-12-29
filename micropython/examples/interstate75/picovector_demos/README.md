@@ -9,7 +9,7 @@ Runs the [Blinky 2350 demos](https://github.com/pimoroni/blinky2350/tree/main/fi
 
 ## Firmware
 
-The demos need the new PicoVector ([picovector-micropython](https://github.com/pimoroni/picovector-micropython) v3.1.0), which is only in the `pico2_w_picovector` build. It replaces the `picovector`, `pngdec`, `jpegdec` and `qrcode` modules of the `pico2_w` build, so code for the old PicoVector doesn't run on it.
+The demos need the new PicoVector ([picovector-micropython](https://github.com/pimoroni/picovector-micropython) v3.1.0), which is only in the `pico2_w_picovector` build. It replaces the `picovector`, `pngdec`, `jpegdec` and `qrcode` modules of the `pico2_w` build, so code for the old PicoVector doesn't run on it. PicoVector draws on both cores, so there is no `_thread` module either.
 
 Download it from the `MicroPython` GitHub action, or build it in an empty directory next to `pimoroni-pico`:
 

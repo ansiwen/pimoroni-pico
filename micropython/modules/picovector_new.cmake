@@ -1,10 +1,15 @@
 # The new PicoVector, as used by Pimoroni's Badgeware (Tufty, Badger, Blinky 2350)
 set(PICOVECTOR_MICROPYTHON_DIR ${CMAKE_CURRENT_LIST_DIR}/picovector-micropython)
+set(PV_DUAL_CORE ON) # draw on both cores
 find_package(PICOVECTOR_MICROPYTHON CONFIG REQUIRED)
 
 # Only Pimoroni's Badgeware fork of MicroPython can allocate memory the GC doesn't scan.
 # Scanning it too is only slower.
 target_compile_definitions(usermod_picovector INTERFACE m_malloc_no_scan=m_malloc)
+
+# PicoVector owns core1. With threads, MicroPython would reset core1 on every soft reset, and
+# the next drawing would wait for it forever. Badgeware has no threads either.
+list(APPEND MICROPY_DEF_BOARD MICROPY_PY_THREAD=0)
 
 # Pimoroni's fix for faint pixels inside antialiased outlines, not in v3.1.0 yet. Patch a
 # copy, to leave the submodule clean. Remove this and the patch once the submodule has it.
