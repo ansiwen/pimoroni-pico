@@ -7,7 +7,7 @@ from picovector import color, image, mat3, shape
 
 WAIT = 1000  # ms
 OVERLAP = 600  # ms that the next logo comes in before the last one is gone
-LARGEST = 8  # 1 fills the panel
+LARGEST = 8  # 1 is the size in the centre
 
 random.seed()  # other demos set a fixed seed
 

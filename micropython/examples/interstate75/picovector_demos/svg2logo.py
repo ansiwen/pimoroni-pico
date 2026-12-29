@@ -9,7 +9,7 @@ import sys
 
 from svgelements import SVG, Close, Color, Line, Move, Path, Shape, Text
 
-WIDTH, HEIGHT = 128, 64
+WIDTH, HEIGHT = 126, 62  # the panel, less a pixel on each side for smooth edges
 TOLERANCE = 0.03  # pixels, small enough for the demo to zoom in
 MAX_POINTS = 1024  # that PicoVector can draw in one go
 
