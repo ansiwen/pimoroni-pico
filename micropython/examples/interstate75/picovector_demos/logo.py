@@ -16,14 +16,9 @@ logo = [(rgb, image.EVEN_ODD if even_odd else image.NON_ZERO, shape.custom(*path
 
 
 def random_flight():
-    global count
-    count += 1
-
-    # In from somewhere on the panel, but every third time from outside, on the left or the right
-    x = random.uniform(-0.6, 0.6) * screen.width / 2
-    y = random.uniform(-0.6, 0.6) * screen.height / 2
-    if count % 3 == 0:
-        x = random.choice((-1, 1)) * random.uniform(1.2, 1.6) * screen.width / 2
+    # In from anywhere on the panel, or a third of the time from outside, on the left or the right
+    x = random.uniform(-1.5, 1.5) * screen.width / 2
+    y = random.uniform(-1, 1) * screen.height / 2
 
     # Out through a point on the logo's outline, so that there is something to see
     path = random.choice([path for layer in LAYERS for path in layer[2]])
@@ -70,5 +65,4 @@ def update():
         flights[:] = flights[-1], random_flight()
 
 
-count = 0
 flights = [random_flight()]  # the last one, if there was one, and the current one
