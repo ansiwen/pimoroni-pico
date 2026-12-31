@@ -16,9 +16,9 @@ logo = [(rgb, image.EVEN_ODD if even_odd else image.NON_ZERO, shape.custom(*path
 
 
 def random_flight():
-    # In from anywhere on the panel, or about a third of the time from outside of it
-    x = random.uniform(-1.25, 1.25) * screen.width / 2
-    y = random.uniform(-1.25, 1.25) * screen.height / 2
+    # In from anywhere on the panel, or two out of five times from outside of it
+    x = random.uniform(-1.3, 1.3) * screen.width / 2
+    y = random.uniform(-1.3, 1.3) * screen.height / 2
 
     # Out through a point on the logo's outline, so that there is something to see
     path = random.choice([path for layer in LAYERS for path in layer[2]])
