@@ -12,17 +12,13 @@ Runs the [Blinky 2350 demos](https://github.com/pimoroni/blinky2350/tree/main/fi
 
 The demos need the new PicoVector ([picovector-micropython](https://github.com/pimoroni/picovector-micropython) v3.1.0), which is only in the `pico2_w_picovector` build. It replaces the `picovector`, `pngdec`, `jpegdec` and `qrcode` modules of the `pico2_w` build, so code for the old PicoVector doesn't run on it. PicoVector draws on both cores, so there is no `_thread` module either.
 
-Download it from the `MicroPython` GitHub action, or build it in an empty directory next to `pimoroni-pico`:
+Download that build from the `MicroPython` GitHub action, or build one for the Interstate 75 W yourself:
 
 ```bash
-git -C ../pimoroni-pico submodule update --init --recursive
+./build.sh
 ```
 
-```bash
-bash -c 'source ../pimoroni-pico/ci/micropython.sh && ci_prepare_all && ci_build_board pico2_w_picovector RPI_PICO2_W'
-```
-
-This needs `cmake`, `ccache` and `arm-none-eabi-gcc`, and creates `pico2_w_picovector.uf2`.
+This needs `cmake`, `python3` and `arm-none-eabi-gcc`, and creates `build/i75w_rp2350_picovector.uf2`.
 
 ## Files
 
